@@ -1,0 +1,30 @@
+# Maven
+/target/
+
+# IDE
+/.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java
+*.class
+
+# Logs
+*.log
+
+# Local environment files
+.env
+.env.*
+
+# Firebase service account (do NOT commit)
+/src/main/resources/serviceAccountKey.json
+
+# Local Spring config with credentials (do NOT commit)
+/src/main/resources/application.yml
+
+# IntelliJ
+out/
