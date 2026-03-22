@@ -28,3 +28,8 @@ Thumbs.db
 
 # IntelliJ
 out/src/main/resources/serviceAccountKey.json
+src/main/resources/serviceAccountKey.json
+*.env
+target/
+.idea/
+.vscode/
