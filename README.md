@@ -71,11 +71,7 @@ Criei exemplos básicos `curl` e uma coleção Postman na raiz do repositório: 
 ## Comentários no código
 Adicionei comentários Javadoc/inline nos arquivos principais (`config`, `controller`, `domain`, `dto`, `exception`, `repository`, `service`) para explicar responsabilidades das classes, comportamento esperado e observações importantes (ex.: origem do `firebaseUid`, uso de timestamps, validações).
 
-## Próximos passos sugeridos
-- Gerar documentação OpenAPI/Swagger mais específica (descrições, exemplos de schemas).
-- Adicionar autenticação de teste (token de desenvolvimento) para experimentação no Swagger UI.
-- Criar testes de integração para fluxos críticos (criar usuário, criar post, registrar log).
+
 
 ----
 
-Se desejar, faço um commit com estas mudanças ou ajusto o `README` para incluir mais exemplos a pedido.
