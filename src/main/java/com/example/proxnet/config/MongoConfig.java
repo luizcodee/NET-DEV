@@ -6,4 +6,6 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 @Configuration
 @EnableMongoRepositories(basePackages = "com.example.proxnet.repository.mongo")
 public class MongoConfig {
+
+	// Habilita repositórios MongoDB no pacote `com.example.proxnet.repository.mongo`.
 }

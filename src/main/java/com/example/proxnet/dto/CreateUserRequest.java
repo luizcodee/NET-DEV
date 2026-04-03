@@ -4,6 +4,10 @@ import jakarta.validation.constraints.Size;
 
 public class CreateUserRequest {
 
+    // DTO para criação/atualização inicial de um usuário.
+    // Observação: não contém `firebaseUid` — este valor vem do token
+    // de autenticação e é vinculado ao usuário no backend.
+
     @Size(max = 255)
     private String name;
 

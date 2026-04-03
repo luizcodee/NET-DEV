@@ -11,6 +11,18 @@ import jakarta.persistence.Table;
 @Table(name = "users")
 public class User {
 
+    /**
+     * Entidade `User` representa um usuário da aplicação.
+     * Campos principais:
+     * - id: chave primária gerada automaticamente
+     * - name: nome do usuário (obrigatório)
+     * - bio: biografia/descrição (até 1000 caracteres)
+     * - stack: stack de tecnologias (ex: "Java, Spring, React")
+     * - position: cargo/posição (ex: "Desenvolvedor")
+     * - uuidBluetooth: UUID do dispositivo Bluetooth (mapeado para coluna uuid_bluetooth)
+     * - firebaseUid: identificador único do Firebase (único no banco)
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

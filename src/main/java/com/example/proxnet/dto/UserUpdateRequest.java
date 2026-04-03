@@ -4,6 +4,9 @@ import jakarta.validation.constraints.Size;
 
 public class UserUpdateRequest {
 
+    // DTO usado para atualizar campos mutáveis do perfil do usuário.
+    // Campos nulos significam "não alterar".
+
     @Size(max = 1000)
     private String bio;
 

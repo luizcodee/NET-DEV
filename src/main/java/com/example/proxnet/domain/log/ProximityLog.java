@@ -8,6 +8,15 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "proximity_logs")
 public class ProximityLog {
 
+    /**
+     * Documento MongoDB que armazena detecções de proximidade entre
+     * dispositivos/usuários. Campos:
+     * - userIdOrigin: id do usuário que detectou outro dispositivo
+     * - userIdDetected: id do usuário detectado
+     * - timestamp: momento da detecção
+     * - rssi: intensidade do sinal (quanto maior negativo, mais fraco)
+     */
+
     @Id
     private String id;
 

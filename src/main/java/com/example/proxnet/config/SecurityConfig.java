@@ -18,6 +18,10 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // Configura a cadeia de segurança: sem CSRF, sem sessão (stateless),
+        // todas rotas /api/** exigem autenticação via Firebase token e
+        // o filtro `FirebaseAuthenticationFilter` é adicionado antes do
+        // processamento padrão de autenticação do Spring.
         http
                 .csrf().disable()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)

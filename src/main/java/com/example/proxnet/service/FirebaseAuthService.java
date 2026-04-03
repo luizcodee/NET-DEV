@@ -8,6 +8,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class FirebaseAuthService {
 
+    /**
+     * Serviço que encapsula chamadas ao FirebaseAuth para verificar tokens
+     * ID. Deixa a camada de filtro (`FirebaseAuthenticationFilter`) mais
+     * simples e testável.
+     */
     private final FirebaseAuth firebaseAuth;
 
     public FirebaseAuthService(FirebaseAuth firebaseAuth) {

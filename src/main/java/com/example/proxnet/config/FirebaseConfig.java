@@ -14,6 +14,14 @@ import java.io.InputStream;
 @Configuration
 public class FirebaseConfig {
 
+    /**
+     * Configura e fornece beans relacionados ao Firebase Admin SDK.
+     * O bean `FirebaseApp` tenta carregar a credencial do arquivo
+     * `serviceAccountKey.json` presente em `src/main/resources` e,
+     * caso não exista, tenta usar a variável de ambiente
+     * `GOOGLE_APPLICATION_CREDENTIALS` ou as credenciais padrão da aplicação.
+     */
+
     @Bean
     public FirebaseApp firebaseApp() throws IOException {
         // Try to load serviceAccountKey.json from classpath first (src/main/resources)

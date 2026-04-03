@@ -5,6 +5,10 @@ import jakarta.validation.constraints.NotNull;
 
 public class ProximityDetectionRequest {
 
+    // DTO enviado pelo cliente quando detecta proximidade entre dispositivos.
+    // Deve indicar origem, detectado, intensidade do sinal (rssi) e opcionalmente
+    // o timestamp da detecção.
+
     @NotNull
     private Long originUserId;
 

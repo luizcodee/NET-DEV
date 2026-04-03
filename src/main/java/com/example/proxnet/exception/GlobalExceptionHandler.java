@@ -14,6 +14,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Tratador global de exceções que transforma exceções Java/Framework
+     * em `ErrorResponse` consumíveis pela API REST.
+     * - validações (400)
+     * - falhas de autenticação (401)
+     * - erros gerais (500)
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex) {
         List<?> errors = ex.getBindingResult().getFieldErrors().stream()

@@ -8,6 +8,12 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ErrorResponse {
 
+    /**
+     * Estrutura padrão para respostas de erro da API. Utilizada pelo
+     * `GlobalExceptionHandler` para normalizar status, mensagens e
+     * detalhes adicionais quando aplicável.
+     */
+
     private String timestamp;
     private int status;
     private String error;

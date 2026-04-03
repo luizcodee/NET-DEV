@@ -13,6 +13,14 @@ import jakarta.persistence.Table;
 @Table(name = "posts")
 public class Post {
 
+    /**
+     * Entidade `Post` representa uma publicação simples no feed.
+     * - `userId`: referência ao usuário que criou o post
+     * - `description`: texto do post (até 2000 chars)
+     * - `imageUrl`: url da imagem associada (opcional)
+     * - `createdAt`: instant de criação usado para ordenação do feed
+     */
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

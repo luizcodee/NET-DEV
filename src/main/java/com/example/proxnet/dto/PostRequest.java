@@ -5,6 +5,9 @@ import jakarta.validation.constraints.Size;
 
 public class PostRequest {
 
+    // DTO para criação de posts. Contém o ID do usuário autor e
+    // conteúdo opcional (descrição e imagem).
+
     @NotNull
     private Long userId;
 

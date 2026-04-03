@@ -26,6 +26,8 @@ public class ProximityController {
 
     @PostMapping("/detect")
     public ResponseEntity<ProximityLog> detect(@Valid @RequestBody ProximityDetectionRequest request) {
+        // Registra um log de proximidade usando timestamp enviado pelo cliente
+        // quando presente; caso contrário usa `Instant.now()`.
         Instant ts = request.getTimestamp() != null ? request.getTimestamp() : Instant.now();
         ProximityLog log = new ProximityLog(null, request.getOriginUserId(), request.getDetectedUserId(), ts, request.getRssi());
         ProximityLog saved = proximityLogRepository.save(log);

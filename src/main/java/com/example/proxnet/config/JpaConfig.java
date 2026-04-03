@@ -6,6 +6,10 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 
 @Configuration
 @EnableJpaRepositories(basePackages = "com.example.proxnet.repository.jpa")
-@EntityScan(basePackages = "com.example.proxnet.domain.user")
+@EntityScan(basePackages = "com.example.proxnet.domain")
 public class JpaConfig {
+
+	// Configuração mínima para ativar repositórios JPA no pacote
+	// `com.example.proxnet.repository.jpa` e escanear entidades em
+	// `com.example.proxnet.domain.user`.
 }

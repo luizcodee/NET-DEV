@@ -20,6 +20,13 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
+    /**
+     * Filtro que intercepta requisições para endpoints `/api/**` e valida
+     * o token Firebase presente no header `Authorization: Bearer <token>`.
+     * Quando válido, popula o `SecurityContext` com o UID do Firebase
+     * para uso posterior (ex: vincular requisições ao usuário autenticado).
+     */
+
     private final FirebaseAuthService firebaseAuthService;
 
     public FirebaseAuthenticationFilter(FirebaseAuthService firebaseAuthService) {

@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "Proxnet API",
+    "_postman_id": "proxnet-collection",
+    "description": "Coleção básica para testar endpoints Proxnet",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "CreateOrGetUser",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{BEARER_TOKEN}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Luiz\",\n  \"bio\": \"Dev\",\n  \"stack\": \"Java,Spring\",\n  \"position\": \"Dev\",\n  \"uuidBluetooth\": \"123e4567-e89b-12d3-a456-426614174000\"\n}"
+        },
+        "url": { "raw": "{{BASE_URL}}/api/users", "host": ["{{BASE_URL}}"], "path": ["api","users"] }
+      }
+    },
+    {
+      "name": "GetCurrentUser",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{BEARER_TOKEN}}" } ],
+        "url": { "raw": "{{BASE_URL}}/api/users/me", "host": ["{{BASE_URL}}"], "path": ["api","users","me"] }
+      }
+    },
+    {
+      "name": "UpdateUser",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{BEARER_TOKEN}}" } ],
+        "body": { "mode": "raw", "raw": "{ \"bio\": \"Atualizado via Postman\" }" },
+        "url": { "raw": "{{BASE_URL}}/api/users/1", "host": ["{{BASE_URL}}"], "path": ["api","users","1"] }
+      }
+    },
+    {
+      "name": "CreatePost",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{BEARER_TOKEN}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"description\": \"Teste Post\",\n  \"imageUrl\": null\n}" },
+        "url": { "raw": "{{BASE_URL}}/api/posts", "host": ["{{BASE_URL}}"], "path": ["api","posts"] }
+      }
+    },
+    {
+      "name": "GetFeed",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Authorization", "value": "Bearer {{BEARER_TOKEN}}" } ],
+        "url": { "raw": "{{BASE_URL}}/api/posts?page=0&size=20", "host": ["{{BASE_URL}}"], "path": ["api","posts"], "query": [ { "key": "page", "value": "0" }, { "key": "size", "value": "20" } ] }
+      }
+    },
+    {
+      "name": "DetectProximity",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{BEARER_TOKEN}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"originUserId\": 1,\n  \"detectedUserId\": 2,\n  \"rssi\": -65\n}" },
+        "url": { "raw": "{{BASE_URL}}/api/proximity/detect", "host": ["{{BASE_URL}}"], "path": ["api","proximity","detect"] }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:8080" },
+    { "key": "BEARER_TOKEN", "value": "" }
+  ]
+}

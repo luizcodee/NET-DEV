@@ -32,6 +32,8 @@ public class PostController {
 
     @PostMapping
     public ResponseEntity<Post> createPost(@Valid @RequestBody PostRequest request) {
+        // Cria um post simples: vincula `userId`, adiciona descrição e imagem
+        // e grava o timestamp de criação (`createdAt`).
         Post p = new Post();
         p.setUserId(request.getUserId());
         p.setDescription(request.getDescription());
@@ -43,7 +45,8 @@ public class PostController {
 
     @GetMapping
     public ResponseEntity<Page<Post>> feed(Pageable pageable) {
-        // Ensure default sort by createdAt desc if not provided
+        // Garantir ordenação padrão por `createdAt` desc caso o cliente
+        // não informe sort no `Pageable`.
         Pageable pg = pageable;
         if (pageable.getSort().isUnsorted()) {
             pg = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createdAt").descending());

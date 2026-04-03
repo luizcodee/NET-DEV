@@ -33,6 +33,9 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<User> createOrGetCurrent(@Valid @RequestBody CreateUserRequest req) {
+        // Cria um usuário novo ou retorna o usuário já existente vinculado
+        // ao `firebaseUid` do token. Observe que `firebaseUid` vem do
+        // principal de autenticação (SecurityContext), não do request.
         Object principal = SecurityContextHolder.getContext().getAuthentication() != null
                 ? SecurityContextHolder.getContext().getAuthentication().getPrincipal()
                 : null;
