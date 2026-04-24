@@ -44,6 +44,9 @@ public class User {
     @Column(name = "firebase_uid", unique = true)
     private String firebaseUid;
 
+    @Column(name = "profile_image_url")
+    private String profileImageUrl;
+
     public User() {}
 
     public User(Long id, String name, String bio, String stack, String position, String uuidBluetooth) {
@@ -109,5 +112,13 @@ public class User {
 
     public void setUuidBluetooth(String uuidBluetooth) {
         this.uuidBluetooth = uuidBluetooth;
+    }
+
+    public String getProfileImageUrl() {
+        return profileImageUrl;
+    }
+
+    public void setProfileImageUrl(String profileImageUrl) {
+        this.profileImageUrl = profileImageUrl;
     }
 }

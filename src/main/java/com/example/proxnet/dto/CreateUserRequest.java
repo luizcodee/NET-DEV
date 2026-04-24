@@ -23,6 +23,9 @@ public class CreateUserRequest {
     @Size(max = 255)
     private String uuidBluetooth;
 
+    @Size(max = 2000)
+    private String profileImageUrl;
+
     public CreateUserRequest() {}
 
     public String getName() {
@@ -63,5 +66,13 @@ public class CreateUserRequest {
 
     public void setUuidBluetooth(String uuidBluetooth) {
         this.uuidBluetooth = uuidBluetooth;
+    }
+
+    public String getProfileImageUrl() {
+        return profileImageUrl;
+    }
+
+    public void setProfileImageUrl(String profileImageUrl) {
+        this.profileImageUrl = profileImageUrl;
     }
 }

@@ -31,6 +31,7 @@ public class FirebaseConfig {
             try (InputStream is = cp.getInputStream()) {
                 options = FirebaseOptions.builder()
                         .setCredentials(GoogleCredentials.fromStream(is))
+                        .setStorageBucket("dev-net-24be1.firebasestorage.app")
                         .build();
             }
         } else {
@@ -40,11 +41,13 @@ public class FirebaseConfig {
                 try (InputStream serviceAccount = new java.io.FileInputStream(credPath)) {
                     options = FirebaseOptions.builder()
                             .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                            .setStorageBucket("dev-net-24be1.firebasestorage.app")
                             .build();
                 }
             } else {
                 options = FirebaseOptions.builder()
                         .setCredentials(GoogleCredentials.getApplicationDefault())
+                        .setStorageBucket("dev-net-24be1.firebasestorage.app")
                         .build();
             }
         }

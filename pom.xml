@@ -50,6 +50,13 @@
             <version>9.4.2</version>
         </dependency>
 
+        <!-- Google Cloud Storage (para Firebase Storage) -->
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>google-cloud-storage</artifactId>
+            <version>2.30.1</version>
+        </dependency>
+
         <!-- Force compatible Google Auth library to fix missing class at runtime -->
         <dependency>
             <groupId>com.google.auth</groupId>
