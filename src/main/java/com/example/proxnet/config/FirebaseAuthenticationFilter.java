@@ -17,7 +17,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@Component
+// @Component - DESABILITADO: não usamos mais autenticação Firebase
 public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
     /**

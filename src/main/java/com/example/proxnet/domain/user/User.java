@@ -20,7 +20,7 @@ public class User {
      * - stack: stack de tecnologias (ex: "Java, Spring, React")
      * - position: cargo/posição (ex: "Desenvolvedor")
      * - uuidBluetooth: UUID do dispositivo Bluetooth (mapeado para coluna uuid_bluetooth)
-     * - firebaseUid: identificador único do Firebase (único no banco)
+     * - profileImageUrl: URL da imagem de perfil (armazenada no Firebase Storage)
      */
 
     @Id
@@ -29,6 +29,12 @@ public class User {
 
     @Column(nullable = false)
     private String name;
+
+    @Column(unique = true, nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private String passwordHash;
 
     @Column(length = 1000)
     private String bio;
@@ -41,29 +47,27 @@ public class User {
     @Column(name = "uuid_bluetooth")
     private String uuidBluetooth;
 
-    @Column(name = "firebase_uid", unique = true)
-    private String firebaseUid;
+
 
     @Column(name = "profile_image_url")
     private String profileImageUrl;
 
     public User() {}
 
-    public User(Long id, String name, String bio, String stack, String position, String uuidBluetooth) {
-        this.id = id;
-        this.name = name;
-        this.bio = bio;
-        this.stack = stack;
-        this.position = position;
-        this.uuidBluetooth = uuidBluetooth;
+    public String getEmail() {
+        return email;
     }
 
-    public String getFirebaseUid() {
-        return firebaseUid;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
-    public void setFirebaseUid(String firebaseUid) {
-        this.firebaseUid = firebaseUid;
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public Long getId() {

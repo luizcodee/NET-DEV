@@ -8,8 +8,6 @@ Edite as constantes em `src/main.cpp`:
 
 ```cpp
 // Por ESP32 (diferente em cada):
-#define FIREBASE_EMAIL    "esp32_1@proxnet.com"
-#define FIREBASE_PASSWORD "senha123"
 #define MY_USER_ID        1
 #define MY_STACK          "Java"
 
@@ -17,7 +15,6 @@ Edite as constantes em `src/main.cpp`:
 #define WIFI_SSID         "SUA_REDE"
 #define WIFI_PASSWORD     "SUA_SENHA"
 #define BACKEND_URL       "http://192.168.1.9:8080"
-#define FIREBASE_API_KEY  "SUA_FIREBASE_API_KEY"
 ```
 
 ## Upload

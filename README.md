@@ -3,7 +3,7 @@
 Projeto backend Spring Boot para detecção de proximidade e feed social.
 
 ## Visão geral
-Projeto backend Spring Boot para detecção de proximidade (logs) e feed social (posts), com autenticação via Firebase.
+Projeto backend Spring Boot para detecção de proximidade (logs) e feed social (posts), com autenticação via email/senha (MySQL) e armazenamento de imagens no Firebase Storage.
 
 ## Estrutura do projeto (resumo)
 - `config` — Beans e configurações (Firebase, JPA, Mongo, Segurança)
@@ -17,25 +17,27 @@ Projeto backend Spring Boot para detecção de proximidade (logs) e feed social 
 ## Campos da entidade `User`
 - `id`: identificador numérico gerado pelo banco (`@Id`, `@GeneratedValue`).
 - `name`: nome do usuário (String). `@Column(nullable = false)` = obrigatório.
+- `email`: email do usuário (String). `@Column(unique = true, nullable = false)` = único e obrigatório.
+- `passwordHash`: senha hasheada com BCrypt (String). `@Column(nullable = false)` = obrigatório.
 - `bio`: biografia/descrição do usuário (String). `@Column(length = 1000)` = até 1000 caracteres.
 - `stack`: stack/tecnologias do usuário (String) — ex: "Java, Spring, React".
 - `position`: cargo/posição do usuário (String) — ex: "Desenvolvedor", "Estagiário".
 - `uuidBluetooth`: UUID do dispositivo Bluetooth do usuário (String). Mapeado para a coluna `uuid_bluetooth`.
-- `firebaseUid`: UID do usuário no Firebase (String). Mapeado para `firebase_uid` e é `unique` — vem do authentication principal (não do request).
-
-> Observação: no fluxo de criação de usuário (`POST /api/users`) o campo `firebaseUid` **não** vem do `CreateUserRequest` — ele é obtido a partir do principal de autenticação (token Firebase) e armazenado no banco para ligar o usuário ao provedor de autenticação.
+- `profileImageUrl`: URL da imagem de perfil armazenada no Firebase Storage (String).
 
 ## Endpoints principais (resumo)
-- `POST /api/users` — cria um usuário (ou retorna o já existente vinculado ao `firebaseUid`).
-- `GET /api/users/me` — obtém usuário vinculado ao token atual.
+- `POST /api/users/register` — registra um novo usuário (email, senha, nome, etc).
+- `POST /api/users/login` — faz login e retorna dados do usuário.
+- `GET /api/users/{id}` — obtém usuário por ID.
 - `PUT /api/users/{id}` — atualiza perfil (bio, stack, position, uuidBluetooth).
+- `POST /api/users/{id}/upload-profile-image` — faz upload de foto de perfil para Firebase Storage.
 - `POST /api/posts` — cria um post (userId, description, imageUrl).
 - `GET /api/posts` — lista posts (paginação, ordenação por `createdAt` por padrão).
 - `POST /api/proximity/detect` — registra um `ProximityLog` (originUserId, detectedUserId, rssi, timestamp opcional).
 
 ## Como rodar localmente
 1. Copie `src/main/resources/application.yml.example` para `src/main/resources/application.yml` e preencha conexões (MySQL e Mongo).
-2. Configure credenciais Firebase em `src/main/resources/serviceAccountKey.json` ou via `GOOGLE_APPLICATION_CREDENTIALS`.
+2. Configure credenciais Firebase Storage em `src/main/resources/serviceAccountKey.json` (apenas para upload de imagens).
 3. Build:
 
 ```bash
@@ -48,10 +50,10 @@ mvn -U clean package -DskipTests
 mvn spring-boot:run
 ```
 
-ou:
+5. Inserir usuários de teste:
 
 ```bash
-java -jar target/proxnet-0.0.1-SNAPSHOT.jar
+mysql -u root -p proxnet_db < insert_users.sql
 ```
 
 ## Observações sobre segurança e segredos
@@ -65,11 +67,17 @@ Exemplo local (assumindo `http://localhost:8080`):
 - Especificação JSON: `http://localhost:8080/v3/api-docs`
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 
-## Exemplos `curl` e coleção Postman
-Criei exemplos básicos `curl` e uma coleção Postman na raiz do repositório: `curl_examples.md` e `postman_collection.json`.
+## Documentação adicional
+- `SISTEMA_LOGIN.md` — Documentação completa do sistema de login com email/senha
+- `insert_users.sql` — Script para inserir usuários de teste no banco
+- `TESTE_SEM_AUTH.md` — Testes sem autenticação Firebase (deprecated)
+- `curl_examples.md` — Exemplos de requisições curl
+- `postman_collection.json` — Coleção Postman para testes
 
-## Comentários no código
-Adicionei comentários Javadoc/inline nos arquivos principais (`config`, `controller`, `domain`, `dto`, `exception`, `repository`, `service`) para explicar responsabilidades das classes, comportamento esperado e observações importantes (ex.: origem do `firebaseUid`, uso de timestamps, validações).
+## Usuários de teste
+- luiz.henrique@proxnet.com / senha123 (ID: 2)
+- joice.barbosa@proxnet.com / senha123 (ID: 3)
+- adriel.pereira@proxnet.com / senha123 (ID: 4)
 
 
 

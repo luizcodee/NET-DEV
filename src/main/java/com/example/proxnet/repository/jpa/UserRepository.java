@@ -7,6 +7,5 @@ import com.example.proxnet.domain.user.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-	// Busca usuário pelo UID do Firebase (único no banco).
-	Optional<User> findByFirebaseUid(String firebaseUid);
+	Optional<User> findByEmail(String email);
 }

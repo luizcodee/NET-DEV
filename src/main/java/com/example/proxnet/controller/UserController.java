@@ -13,14 +13,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
-import org.springframework.security.core.context.SecurityContextHolder;
-
 import com.example.proxnet.dto.CreateUserRequest;
-
+import com.example.proxnet.dto.LoginRequest;
+import com.example.proxnet.dto.LoginResponse;
 import com.example.proxnet.domain.user.User;
 import com.example.proxnet.dto.UserUpdateRequest;
 import com.example.proxnet.repository.jpa.UserRepository;
 import com.example.proxnet.service.FirebaseStorageService;
+import com.example.proxnet.service.PasswordService;
 
 import java.util.Optional;
 
@@ -30,56 +30,61 @@ public class UserController {
 
     private final UserRepository userRepository;
     private final FirebaseStorageService storageService;
+    private final PasswordService passwordService;
 
-    public UserController(UserRepository userRepository, FirebaseStorageService storageService) {
+    public UserController(UserRepository userRepository, FirebaseStorageService storageService, PasswordService passwordService) {
         this.userRepository = userRepository;
         this.storageService = storageService;
+        this.passwordService = passwordService;
     }
 
-    @PostMapping
-    public ResponseEntity<User> createOrGetCurrent(@Valid @RequestBody CreateUserRequest req) {
-        // Cria um usuário novo ou retorna o usuário já existente vinculado
-        // ao `firebaseUid` do token. Observe que `firebaseUid` vem do
-        // principal de autenticação (SecurityContext), não do request.
-        Object principal = SecurityContextHolder.getContext().getAuthentication() != null
-                ? SecurityContextHolder.getContext().getAuthentication().getPrincipal()
-                : null;
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        String firebaseUid = principal.toString();
-
-        Optional<User> found = userRepository.findByFirebaseUid(firebaseUid);
-        if (found.isPresent()) {
-            return ResponseEntity.ok(found.get());
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@Valid @RequestBody CreateUserRequest req) {
+        // Verifica se email já existe
+        if (userRepository.findByEmail(req.getEmail()).isPresent()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Email já cadastrado");
         }
 
+        // Cria novo usuário
         User u = new User();
         u.setName(req.getName());
+        u.setEmail(req.getEmail());
+        u.setPasswordHash(passwordService.hashPassword(req.getPassword()));
         u.setBio(req.getBio());
         u.setStack(req.getStack());
         u.setPosition(req.getPosition());
         u.setUuidBluetooth(req.getUuidBluetooth());
         u.setProfileImageUrl(req.getProfileImageUrl());
-        u.setFirebaseUid(firebaseUid);
 
         User saved = userRepository.save(u);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new LoginResponse(saved, "Usuário criado com sucesso"));
     }
 
-    @GetMapping("/me")
-    public ResponseEntity<User> getCurrent() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication() != null
-                ? SecurityContextHolder.getContext().getAuthentication().getPrincipal()
-                : null;
-        if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req) {
+        Optional<User> opt = userRepository.findByEmail(req.getEmail());
+        
+        if (opt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email ou senha inválidos");
         }
-        String firebaseUid = principal.toString();
-        Optional<User> opt = userRepository.findByFirebaseUid(firebaseUid);
+
+        User user = opt.get();
+        
+        if (!passwordService.verifyPassword(req.getPassword(), user.getPasswordHash())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email ou senha inválidos");
+        }
+
+        return ResponseEntity.ok(new LoginResponse(user, "Login realizado com sucesso"));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUser(@PathVariable Long id) {
+        Optional<User> opt = userRepository.findById(id);
         if (opt.isEmpty()) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(opt.get());
     }
+
+
 
     @PutMapping("/{id}")
     public ResponseEntity<User> updateProfile(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest req) {
@@ -96,17 +101,10 @@ public class UserController {
         return ResponseEntity.ok(saved);
     }
 
-    @PostMapping("/upload-profile-image")
-    public ResponseEntity<?> uploadProfileImage(@RequestParam("file") MultipartFile file) {
+    @PostMapping("/{id}/upload-profile-image")
+    public ResponseEntity<?> uploadProfileImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
         try {
-            Object principal = SecurityContextHolder.getContext().getAuthentication() != null
-                    ? SecurityContextHolder.getContext().getAuthentication().getPrincipal()
-                    : null;
-            if (principal == null) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Não autenticado");
-            }
-            String firebaseUid = principal.toString();
-            Optional<User> opt = userRepository.findByFirebaseUid(firebaseUid);
+            Optional<User> opt = userRepository.findById(id);
             if (opt.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuário não encontrado");
             }

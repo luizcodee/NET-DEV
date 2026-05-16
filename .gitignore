@@ -1,17 +1,13 @@
-.pio
-.vscode/.browse.c_cpp.db*
-.vscode/c_cpp_properties.json
-.vscode/launch.json
-.vscode/ipch
-
-# Secrets
-src/main/resources/application.yml
-src/main/resources/serviceAccountKey.json
-
-# Logs e build
-app.log
-mvn_run.log
 target/
-
-# NET-DEV
-NET-DEV/.vscode/
+*.log
+*.class
+*.jar
+*.war
+*.ear
+application.yml
+serviceAccountKey.json
+.DS_Store
+.idea/
+*.iml
+.vscode/
+node_modules/

@@ -20,29 +20,29 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <RTClib.h>
 
 // ─── CONFIGURAR POR ESP32 ────────────────────────────────────────────────────
-#define FIREBASE_EMAIL    "esp32_1@proxnet.com"
-#define FIREBASE_PASSWORD "senha123"
-#define MY_USER_ID        1
+#define MY_USER_ID        2  // ✓ Luiz henrique
 #define MY_STACK          "Java"
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── CONFIGURAÇÕES COMPARTILHADAS ────────────────────────────────────────────
-#define WIFI_SSID         "SUA_REDE"
-#define WIFI_PASSWORD     "SUA_SENHA"
-#define BACKEND_URL       "http://192.168.1.9:8080"
-#define FIREBASE_API_KEY  "SUA_FIREBASE_API_KEY"
+#define WIFI_SSID         "Ezequiel"
+#define WIFI_PASSWORD     "Henry58377450"
+#define BACKEND_URL       "http://192.168.1.2:8080"
 // ─────────────────────────────────────────────────────────────────────────────
 
 #define BLE_PREFIX        "PROXNET_"
 #define SCAN_INTERVAL_MS  5000
 #define COOLDOWN_MS       300000  // 5 minutos entre detecções do mesmo par
+#define RTC_SYNC_INTERVAL 60000   // Enviar timestamp RTC a cada 1 minuto
 
 // Prefixo do nome BLE anunciado: PROXNET_Java_1  (stack_userId)
 String myBleName = String(BLE_PREFIX) + MY_STACK + "_" + MY_USER_ID;
 
-String firebaseIdToken = "";
+RTC_DS3231 rtc;
+unsigned long lastRtcSync = 0;
 
 // Cooldown: guarda o último timestamp de detecção por userId detectado
 struct DetectionRecord {
@@ -75,45 +75,11 @@ void updateCooldown(long userId) {
   }
 }
 
-// ─── FIREBASE AUTH ───────────────────────────────────────────────────────────
-bool firebaseLogin() {
-  HTTPClient http;
-  String url = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + String(FIREBASE_API_KEY);
-  http.begin(url);
-  http.addHeader("Content-Type", "application/json");
-
-  StaticJsonDocument<256> body;
-  body["email"] = FIREBASE_EMAIL;
-  body["password"] = FIREBASE_PASSWORD;
-  body["returnSecureToken"] = true;
-  String bodyStr;
-  serializeJson(body, bodyStr);
-
-  int code = http.POST(bodyStr);
-  if (code == 200) {
-    StaticJsonDocument<1024> resp;
-    deserializeJson(resp, http.getString());
-    firebaseIdToken = resp["idToken"].as<String>();
-    Serial.println("[Firebase] Login OK");
-    http.end();
-    return true;
-  }
-  Serial.printf("[Firebase] Login falhou: %d\n", code);
-  http.end();
-  return false;
-}
-
 // ─── BACKEND: POST /api/proximity/detect ─────────────────────────────────────
 void reportProximity(long detectedUserId, int rssi) {
-  if (firebaseIdToken.isEmpty()) {
-    Serial.println("[HTTP] Sem token Firebase, tentando login...");
-    if (!firebaseLogin()) return;
-  }
-
   HTTPClient http;
   http.begin(String(BACKEND_URL) + "/api/proximity/detect");
   http.addHeader("Content-Type", "application/json");
-  http.addHeader("Authorization", "Bearer " + firebaseIdToken);
 
   StaticJsonDocument<128> body;
   body["originUserId"]   = MY_USER_ID;
@@ -125,10 +91,34 @@ void reportProximity(long detectedUserId, int rssi) {
   int code = http.POST(bodyStr);
   Serial.printf("[HTTP] /api/proximity/detect → %d (origin=%d detected=%ld rssi=%d)\n",
                 code, MY_USER_ID, detectedUserId, rssi);
+  http.end();
+}
 
-  // Token expirado → relogar na próxima detecção
-  if (code == 401) firebaseIdToken = "";
+// ─── RTC: POST /api/rtc/sync ─────────────────────────────────────────────────
+void syncRtcTimestamp() {
+  if (!rtc.begin()) {
+    Serial.println("[RTC] Módulo não encontrado, pulando sync.");
+    return;
+  }
 
+  DateTime now = rtc.now();
+  char timestamp[25];
+  sprintf(timestamp, "%04d-%02d-%02dT%02d:%02d:%02d",
+          now.year(), now.month(), now.day(),
+          now.hour(), now.minute(), now.second());
+
+  HTTPClient http;
+  http.begin(String(BACKEND_URL) + "/api/rtc/sync");
+  http.addHeader("Content-Type", "application/json");
+
+  StaticJsonDocument<128> body;
+  body["deviceId"] = String("esp32_") + MY_USER_ID;
+  body["timestamp"] = timestamp;
+  String bodyStr;
+  serializeJson(body, bodyStr);
+
+  int code = http.POST(bodyStr);
+  Serial.printf("[RTC] Sync → %d | %s\n", code, timestamp);
   http.end();
 }
 
@@ -183,8 +173,16 @@ void setup() {
   }
   Serial.printf("\n[WiFi] Conectado: %s\n", WiFi.localIP().toString().c_str());
 
-  // Firebase login inicial
-  firebaseLogin();
+  // RTC init
+  if (rtc.begin()) {
+    Serial.println("[RTC] DS3231 inicializado");
+    if (rtc.lostPower()) {
+      Serial.println("[RTC] Perdeu energia, ajustando hora...");
+      rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+    }
+  } else {
+    Serial.println("[RTC] DS3231 não encontrado (opcional)");
+  }
 
   // BLE init
   BLEDevice::init(myBleName.c_str());
@@ -205,7 +203,14 @@ void setup() {
 
 // ─── LOOP ────────────────────────────────────────────────────────────────────
 void loop() {
-  BLEDevice::getScan()->start(5, false); // escaneia por 5 segundos
+  // BLE scan
+  BLEDevice::getScan()->start(5, false);
   delay(SCAN_INTERVAL_MS);
   BLEDevice::getScan()->clearResults();
+
+  // RTC sync periódico
+  if (millis() - lastRtcSync >= RTC_SYNC_INTERVAL) {
+    syncRtcTimestamp();
+    lastRtcSync = millis();
+  }
 }
