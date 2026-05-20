@@ -15,7 +15,7 @@ public class RtcLog {
 	private String deviceId;
 	
 	@Column(nullable = false)
-	private LocalDateTime timestamp;
+	private Long timestamp;
 	
 	@Column(nullable = false)
 	private LocalDateTime receivedAt;
@@ -24,7 +24,7 @@ public class RtcLog {
 		this.receivedAt = LocalDateTime.now();
 	}
 	
-	public RtcLog(String deviceId, LocalDateTime timestamp) {
+	public RtcLog(String deviceId, Long timestamp) {
 		this.deviceId = deviceId;
 		this.timestamp = timestamp;
 		this.receivedAt = LocalDateTime.now();
@@ -36,8 +36,8 @@ public class RtcLog {
 	public String getDeviceId() { return deviceId; }
 	public void setDeviceId(String deviceId) { this.deviceId = deviceId; }
 	
-	public LocalDateTime getTimestamp() { return timestamp; }
-	public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
+	public Long getTimestamp() { return timestamp; }
+	public void setTimestamp(Long timestamp) { this.timestamp = timestamp; }
 	
 	public LocalDateTime getReceivedAt() { return receivedAt; }
 	public void setReceivedAt(LocalDateTime receivedAt) { this.receivedAt = receivedAt; }

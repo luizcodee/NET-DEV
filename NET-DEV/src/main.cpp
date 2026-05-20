@@ -20,7 +20,7 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
-#include <RTClib.h>
+
 
 // ─── CONFIGURAR POR ESP32 ────────────────────────────────────────────────────
 #define MY_USER_ID        2  // ✓ Luiz henrique
@@ -41,7 +41,6 @@
 // Prefixo do nome BLE anunciado: PROXNET_Java_1  (stack_userId)
 String myBleName = String(BLE_PREFIX) + MY_STACK + "_" + MY_USER_ID;
 
-RTC_DS3231 rtc;
 unsigned long lastRtcSync = 0;
 
 // Cooldown: guarda o último timestamp de detecção por userId detectado
@@ -96,17 +95,8 @@ void reportProximity(long detectedUserId, int rssi) {
 
 // ─── RTC: POST /api/rtc/sync ─────────────────────────────────────────────────
 void syncRtcTimestamp() {
-  if (!rtc.begin()) {
-    Serial.println("[RTC] Módulo não encontrado, pulando sync.");
-    return;
-  }
-
-  DateTime now = rtc.now();
-  char timestamp[25];
-  sprintf(timestamp, "%04d-%02d-%02dT%02d:%02d:%02d",
-          now.year(), now.month(), now.day(),
-          now.hour(), now.minute(), now.second());
-
+  unsigned long timestamp = millis() / 1000;
+  
   HTTPClient http;
   http.begin(String(BACKEND_URL) + "/api/rtc/sync");
   http.addHeader("Content-Type", "application/json");
@@ -118,7 +108,7 @@ void syncRtcTimestamp() {
   serializeJson(body, bodyStr);
 
   int code = http.POST(bodyStr);
-  Serial.printf("[RTC] Sync → %d | %s\n", code, timestamp);
+  Serial.printf("[RTC] Sync → %d | timestamp=%lu\n", code, timestamp);
   http.end();
 }
 
@@ -167,22 +157,23 @@ void setup() {
   // WiFi
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   Serial.print("[WiFi] Conectando");
-  while (WiFi.status() != WL_CONNECTED) {
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < 40) {
     delay(500);
     Serial.print(".");
+    attempts++;
   }
-  Serial.printf("\n[WiFi] Conectado: %s\n", WiFi.localIP().toString().c_str());
-
-  // RTC init
-  if (rtc.begin()) {
-    Serial.println("[RTC] DS3231 inicializado");
-    if (rtc.lostPower()) {
-      Serial.println("[RTC] Perdeu energia, ajustando hora...");
-      rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
-    }
+  
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.printf("\n[WiFi] Conectado: %s\n", WiFi.localIP().toString().c_str());
   } else {
-    Serial.println("[RTC] DS3231 não encontrado (opcional)");
+    Serial.println("\n[WiFi] ERRO: Não foi possível conectar!");
+    Serial.println("[WiFi] Verifique SSID, senha e se a rede é 2.4GHz");
+    Serial.println("[WiFi] Continuando sem WiFi...");
   }
+
+  // RTC init (usando timestamp simples)
+  Serial.println("[RTC] Usando timestamp baseado em millis()");
 
   // BLE init
   BLEDevice::init(myBleName.c_str());
