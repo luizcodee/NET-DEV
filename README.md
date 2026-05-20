@@ -7,8 +7,8 @@ Projeto backend Spring Boot para detecção de proximidade (logs) e feed social 
 
 ## Estrutura do projeto (resumo)
 - `config` — Beans e configurações (Firebase, JPA, Mongo, Segurança)
-- `controller` — Endpoints REST (Users, Posts, Proximity)
-- `domain` — Entidades persistidas (JPA para users/posts, Mongo para logs)
+- `controller` — Endpoints REST (Users, Posts, Proximity, RTC)
+- `domain` — Entidades persistidas (JPA para users/posts/rtc_logs, Mongo para proximity_logs)
 - `dto` — Objetos para entrada/saída da API
 - `exception` — Tratamento centralizado de erros
 - `repository` — Repositórios JPA e Mongo
@@ -53,7 +53,7 @@ mvn spring-boot:run
 5. Inserir usuários de teste:
 
 ```bash
-mysql -u root -p proxnet_db < insert_users.sql
+mysql -u root -p proxnet < insert_users.sql
 ```
 
 ## Observações sobre segurança e segredos
