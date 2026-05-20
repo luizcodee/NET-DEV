@@ -11,3 +11,7 @@ serviceAccountKey.json
 *.iml
 .vscode/
 node_modules/
+
+# ESP32 config
+NET-DEV/config.h
+NET-DEV/.pio/

@@ -1,15 +1,7 @@
 /*
  * PROXNET - ESP32 BLE Proximity Detection
  *
- * Configurações que DEVEM ser alteradas em cada ESP32:
- *   - FIREBASE_EMAIL / FIREBASE_PASSWORD  → credenciais do usuário no Firebase Auth
- *   - MY_USER_ID                          → ID do usuário no banco (Long)
- *   - MY_STACK                            → stack do usuário (deve ser igual nos dois para fazer network)
- *
- * Configurações compartilhadas (iguais nos 3):
- *   - WIFI_SSID / WIFI_PASSWORD
- *   - BACKEND_URL
- *   - FIREBASE_API_KEY
+ * IMPORTANTE: Copie config.h.example para config.h e preencha com suas credenciais
  */
 
 #include <Arduino.h>
@@ -20,18 +12,8 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include "config.h"
 
-
-// ─── CONFIGURAR POR ESP32 ────────────────────────────────────────────────────
-#define MY_USER_ID        2  // ✓ Luiz henrique
-#define MY_STACK          "Java"
-// ─────────────────────────────────────────────────────────────────────────────
-
-// ─── CONFIGURAÇÕES COMPARTILHADAS ────────────────────────────────────────────
-#define WIFI_SSID         "Ezequiel"
-#define WIFI_PASSWORD     "Henry58377450"
-#define BACKEND_URL       "http://192.168.1.2:8080"
-// ─────────────────────────────────────────────────────────────────────────────
 
 #define BLE_PREFIX        "PROXNET_"
 #define SCAN_INTERVAL_MS  5000
