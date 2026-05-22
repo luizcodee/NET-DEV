@@ -8,15 +8,13 @@ import org.springframework.data.domain.Pageable;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.proxnet.domain.post.Post;
 import com.example.proxnet.dto.PostRequest;
 import com.example.proxnet.repository.jpa.PostRepository;
+import com.example.proxnet.service.FirebaseStorageService;
 
 import jakarta.validation.Valid;
 
@@ -25,15 +23,15 @@ import jakarta.validation.Valid;
 public class PostController {
 
     private final PostRepository postRepository;
+    private final FirebaseStorageService firebaseStorageService;
 
-    public PostController(PostRepository postRepository) {
+    public PostController(PostRepository postRepository, FirebaseStorageService firebaseStorageService) {
         this.postRepository = postRepository;
+        this.firebaseStorageService = firebaseStorageService;
     }
 
     @PostMapping
     public ResponseEntity<Post> createPost(@Valid @RequestBody PostRequest request) {
-        // Cria um post simples: vincula `userId`, adiciona descrição e imagem
-        // e grava o timestamp de criação (`createdAt`).
         Post p = new Post();
         p.setUserId(request.getUserId());
         p.setDescription(request.getDescription());
@@ -42,11 +40,33 @@ public class PostController {
         Post saved = postRepository.save(p);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
+    
+    @PostMapping("/create-with-image")
+    public ResponseEntity<Post> createPostWithImage(
+            @RequestParam("userId") Long userId,
+            @RequestParam("description") String description,
+            @RequestParam("image") MultipartFile image) {
+        
+        try {
+            // 1. Upload da imagem para Firebase Storage
+            String imageUrl = firebaseStorageService.uploadImage(image, "posts");
+            
+            // 2. Criar post no MySQL com a URL da imagem
+            Post p = new Post();
+            p.setUserId(userId);
+            p.setDescription(description);
+            p.setImageUrl(imageUrl);
+            p.setCreatedAt(Instant.now());
+            Post saved = postRepository.save(p);
+            
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
     @GetMapping
     public ResponseEntity<Page<Post>> feed(Pageable pageable) {
-        // Garantir ordenação padrão por `createdAt` desc caso o cliente
-        // não informe sort no `Pageable`.
         Pageable pg = pageable;
         if (pageable.getSort().isUnsorted()) {
             pg = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createdAt").descending());

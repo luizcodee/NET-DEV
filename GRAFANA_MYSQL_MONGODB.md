@@ -11,7 +11,7 @@
    - **Host**: `localhost:3306`
    - **Database**: `proxnet`
    - **User**: `root`
-   - **Password**: `58377450`
+   - **Password**: `********`
    - **Max open connections**: `100`
    - **Max idle connections**: `2`
 5. Clique em **Save & test**
