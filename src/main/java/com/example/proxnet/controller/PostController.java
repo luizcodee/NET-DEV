@@ -119,7 +119,11 @@ public class PostController {
     public ResponseEntity<Page<Post>> feed(Pageable pageable) {
         Pageable pg = pageable;
         if (pageable.getSort().isUnsorted()) {
-            pg = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createdAt").descending());
+            if (pageable.isPaged()) {
+                pg = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createdAt").descending());
+            } else {
+                pg = PageRequest.of(0, 20, Sort.by("createdAt").descending());
+            }
         }
         Page<Post> posts = postRepository.findAll(pg);
         return ResponseEntity.ok(posts);
