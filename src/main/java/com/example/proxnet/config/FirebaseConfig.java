@@ -3,7 +3,6 @@ package com.example.proxnet.config;
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
-import com.google.firebase.auth.FirebaseAuth;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
@@ -15,11 +14,9 @@ import java.io.InputStream;
 public class FirebaseConfig {
 
     /**
-     * Configura e fornece beans relacionados ao Firebase Admin SDK.
-     * O bean `FirebaseApp` tenta carregar a credencial do arquivo
-     * `serviceAccountKey.json` presente em `src/main/resources` e,
-     * caso não exista, tenta usar a variável de ambiente
-     * `GOOGLE_APPLICATION_CREDENTIALS` ou as credenciais padrão da aplicação.
+     * Configura Firebase Admin SDK apenas para Firebase Storage.
+     * O bean `FirebaseApp` carrega credenciais do arquivo
+     * `serviceAccountKey.json` em `src/main/resources`.
      */
 
     @Bean
@@ -56,10 +53,5 @@ public class FirebaseConfig {
             return FirebaseApp.initializeApp(options);
         }
         return FirebaseApp.getInstance();
-    }
-
-    @Bean
-    public FirebaseAuth firebaseAuth(FirebaseApp app) {
-        return FirebaseAuth.getInstance(app);
     }
 }

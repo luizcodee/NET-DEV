@@ -28,6 +28,22 @@ import java.util.Optional;
 @RequestMapping("/api/users")
 public class UserController {
 
+    /**
+     * Controller responsável por gerenciar usuários.
+     * 
+     * Endpoints disponíveis:
+     * - POST /api/users/register - Registrar novo usuário
+     * - POST /api/users/login - Fazer login
+     * - GET /api/users/{id} - Buscar usuário por ID
+     * - PUT /api/users/{id} - Atualizar perfil do usuário
+     * - POST /api/users/{id}/upload-profile-image - Upload de foto de perfil
+     * 
+     * Observações:
+     * - Não há autenticação por token (todos os endpoints são públicos)
+     * - Senhas são hasheadas com BCrypt antes de salvar
+     * - Imagens são armazenadas no Firebase Storage
+     */
+
     private final UserRepository userRepository;
     private final FirebaseStorageService storageService;
     private final PasswordService passwordService;
@@ -38,6 +54,17 @@ public class UserController {
         this.passwordService = passwordService;
     }
 
+    /**
+     * Registra um novo usuário no sistema.
+     * 
+     * @param req Dados do usuário (name, email, password, bio, stack, position, uuidBluetooth)
+     * @return LoginResponse com dados do usuário criado (201 Created) ou erro (409 Conflict se email já existe)
+     * 
+     * Validações:
+     * - Email deve ser válido e único
+     * - Senha deve ter no mínimo 6 caracteres
+     * - Nome é obrigatório
+     */
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody CreateUserRequest req) {
         // Verifica se email já existe
@@ -60,6 +87,17 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new LoginResponse(saved, "Usuário criado com sucesso"));
     }
 
+    /**
+     * Realiza login do usuário.
+     * 
+     * @param req Email e senha do usuário
+     * @return LoginResponse com dados do usuário (200 OK) ou erro (401 Unauthorized)
+     * 
+     * Observações:
+     * - Não retorna token JWT (sistema simplificado)
+     * - Salve o userId retornado para usar em outras requisições
+     * - Senha é verificada usando BCrypt
+     */
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest req) {
         Optional<User> opt = userRepository.findByEmail(req.getEmail());
@@ -77,6 +115,12 @@ public class UserController {
         return ResponseEntity.ok(new LoginResponse(user, "Login realizado com sucesso"));
     }
 
+    /**
+     * Busca usuário por ID.
+     * 
+     * @param id ID do usuário
+     * @return User (200 OK) ou 404 Not Found
+     */
     @GetMapping("/{id}")
     public ResponseEntity<User> getUser(@PathVariable Long id) {
         Optional<User> opt = userRepository.findById(id);
@@ -86,6 +130,17 @@ public class UserController {
 
 
 
+    /**
+     * Atualiza perfil do usuário.
+     * 
+     * @param id ID do usuário
+     * @param req Dados para atualizar (bio, stack, position, uuidBluetooth) - todos opcionais
+     * @return User atualizado (200 OK) ou 404 Not Found
+     * 
+     * Observações:
+     * - Apenas os campos enviados serão atualizados
+     * - Email e senha NÃO podem ser alterados por este endpoint
+     */
     @PutMapping("/{id}")
     public ResponseEntity<User> updateProfile(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest req) {
         Optional<User> opt = userRepository.findById(id);
@@ -101,6 +156,19 @@ public class UserController {
         return ResponseEntity.ok(saved);
     }
 
+    /**
+     * Faz upload de foto de perfil para o Firebase Storage.
+     * 
+     * @param id ID do usuário
+     * @param file Arquivo de imagem (multipart/form-data)
+     * @return ImageUploadResponse com URL da imagem (200 OK) ou erro (404/500)
+     * 
+     * Observações:
+     * - A imagem antiga é deletada automaticamente
+     * - URL retornada é pública e pode ser usada diretamente
+     * - Formatos suportados: JPEG, PNG, GIF, WebP
+     * - Imagem é armazenada na pasta "profile-images/" no Firebase Storage
+     */
     @PostMapping("/{id}/upload-profile-image")
     public ResponseEntity<?> uploadProfileImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
         try {

@@ -13,14 +13,22 @@ public class User {
 
     /**
      * Entidade `User` representa um usuário da aplicação.
+     * 
      * Campos principais:
-     * - id: chave primária gerada automaticamente
-     * - name: nome do usuário (obrigatório)
-     * - bio: biografia/descrição (até 1000 caracteres)
-     * - stack: stack de tecnologias (ex: "Java, Spring, React")
-     * - position: cargo/posição (ex: "Desenvolvedor")
-     * - uuidBluetooth: UUID do dispositivo Bluetooth (mapeado para coluna uuid_bluetooth)
-     * - profileImageUrl: URL da imagem de perfil (armazenada no Firebase Storage)
+     * - id: chave primária gerada automaticamente (Long)
+     * - name: nome completo do usuário (obrigatório, String)
+     * - email: email único para login (obrigatório, String, unique)
+     * - passwordHash: senha criptografada com BCrypt (obrigatório, String)
+     * - bio: biografia/descrição do usuário (opcional, até 1000 caracteres)
+     * - stack: tecnologias que o usuário domina (opcional, ex: "Java, Spring, React")
+     * - position: cargo/posição profissional (opcional, ex: "Desenvolvedor Backend")
+     * - uuidBluetooth: identificador do dispositivo BLE (opcional, usado pelo ESP32)
+     * - profileImageUrl: URL da foto de perfil armazenada no Firebase Storage (opcional)
+     * 
+     * Observações:
+     * - A senha NUNCA é retornada nas respostas da API (apenas o hash é armazenado)
+     * - O email é usado para login e deve ser único no sistema
+     * - profileImageUrl é gerado automaticamente após upload via endpoint específico
      */
 
     @Id

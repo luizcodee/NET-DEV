@@ -22,6 +22,20 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/posts")
 public class PostController {
 
+    /**
+     * Controller responsável por gerenciar posts do feed social.
+     * 
+     * Endpoints disponíveis:
+     * - POST /api/posts - Criar post apenas com texto
+     * - POST /api/posts/create-with-image - Criar post com imagem
+     * - GET /api/posts - Listar posts (feed paginado)
+     * 
+     * Observações:
+     * - Posts são ordenados por createdAt (mais recentes primeiro)
+     * - Imagens são armazenadas no Firebase Storage
+     * - Feed é paginado (default: 20 posts por página)
+     */
+
     private final PostRepository postRepository;
     private final FirebaseStorageService firebaseStorageService;
 
@@ -30,6 +44,16 @@ public class PostController {
         this.firebaseStorageService = firebaseStorageService;
     }
 
+    /**
+     * Cria um post apenas com texto (sem imagem).
+     * 
+     * @param request Dados do post (userId, description, imageUrl)
+     * @return Post criado (201 Created)
+     * 
+     * Observações:
+     * - imageUrl pode ser null ou uma URL externa
+     * - Para upload de imagem, use /create-with-image
+     */
     @PostMapping
     public ResponseEntity<Post> createPost(@Valid @RequestBody PostRequest request) {
         Post p = new Post();
@@ -41,6 +65,19 @@ public class PostController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
     
+    /**
+     * Cria um post com upload de imagem para Firebase Storage.
+     * 
+     * @param userId ID do usuário que está criando o post
+     * @param description Texto do post
+     * @param image Arquivo de imagem (multipart/form-data)
+     * @return Post criado com imageUrl (201 Created) ou erro (500)
+     * 
+     * Observações:
+     * - Imagem é armazenada na pasta "posts/" no Firebase Storage
+     * - URL da imagem é gerada automaticamente
+     * - Formatos suportados: JPEG, PNG, GIF, WebP
+     */
     @PostMapping("/create-with-image")
     public ResponseEntity<Post> createPostWithImage(
             @RequestParam("userId") Long userId,
@@ -65,6 +102,19 @@ public class PostController {
         }
     }
 
+    /**
+     * Lista posts do feed (paginado e ordenado).
+     * 
+     * @param pageable Parâmetros de paginação (page, size, sort)
+     * @return Page<Post> com lista de posts (200 OK)
+     * 
+     * Parâmetros de query:
+     * - page: número da página (default: 0)
+     * - size: itens por página (default: 20)
+     * - sort: ordenação (default: createdAt,desc)
+     * 
+     * Exemplo: GET /api/posts?page=0&size=20&sort=createdAt,desc
+     */
     @GetMapping
     public ResponseEntity<Page<Post>> feed(Pageable pageable) {
         Pageable pg = pageable;

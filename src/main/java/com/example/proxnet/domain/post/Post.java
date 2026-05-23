@@ -14,11 +14,19 @@ import jakarta.persistence.Table;
 public class Post {
 
     /**
-     * Entidade `Post` representa uma publicação simples no feed.
-     * - `userId`: referência ao usuário que criou o post
-     * - `description`: texto do post (até 2000 chars)
-     * - `imageUrl`: url da imagem associada (opcional)
-     * - `createdAt`: instant de criação usado para ordenação do feed
+     * Entidade `Post` representa uma publicação no feed social.
+     * 
+     * Campos principais:
+     * - id: chave primária gerada automaticamente (Long)
+     * - userId: ID do usuário que criou o post (obrigatório, Long)
+     * - description: texto/conteúdo do post (opcional, até 2000 caracteres)
+     * - imageUrl: URL da imagem anexada ao post (opcional, armazenada no Firebase Storage)
+     * - createdAt: timestamp de criação (Instant, usado para ordenação do feed)
+     * 
+     * Observações:
+     * - Posts são ordenados por createdAt (mais recentes primeiro) no feed
+     * - imageUrl é gerada automaticamente ao usar o endpoint /create-with-image
+     * - Um post pode ter apenas texto, apenas imagem, ou ambos
      */
 
     @Id
