@@ -42,6 +42,7 @@ O **Proxnet** é uma API REST que combina:
 | Componente | Tecnologia | Uso |
 |------------|------------|-----|
 | **Backend** | Spring Boot 3.x | API REST |
+| **Java** | 17+ (LTS recomendado) | Linguagem de programação |
 | **Banco Relacional** | MySQL 8.0 | Usuários, Posts, RTC Logs |
 | **Banco NoSQL** | MongoDB 6.0 | Logs de Proximidade |
 | **Storage** | Firebase Storage | Imagens (perfil e posts) |
@@ -81,7 +82,10 @@ O **Proxnet** é uma API REST que combina:
 
 ### Pré-requisitos
 
-- **Java 17+**
+- **Java 17+** (recomendado: Java 17 LTS ou Java 21 LTS)
+  - Versões compatíveis: Java 17, 18, 19, 20, 21, 22, 23, 24
+  - Download: [Oracle JDK](https://www.oracle.com/java/technologies/downloads/) ou [OpenJDK](https://adoptium.net/)
+  - Verificar versão: `java -version`
 - **Maven 3.8+**
 - **MySQL 8.0+**
 - **MongoDB 6.0+** (local ou Atlas)
