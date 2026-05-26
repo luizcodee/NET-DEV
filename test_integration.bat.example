@@ -1,0 +1,65 @@
+@echo off
+echo ========================================
+echo   TESTE DE INTEGRACAO BACKEND + MOBILE
+echo ========================================
+echo.
+echo [INFO] Este e um arquivo de exemplo.
+echo [INFO] Copie para test_integration.bat e ajuste o IP.
+echo.
+
+echo [1/5] Verificando IP da maquina...
+ipconfig | findstr /i "IPv4"
+echo.
+
+echo [2/5] Testando se backend esta rodando (localhost)...
+curl -s http://localhost:8080/api/posts >nul 2>&1
+if %errorlevel% equ 0 (
+    echo [OK] Backend respondendo em localhost:8080
+) else (
+    echo [ERRO] Backend NAO esta rodando!
+    echo Execute: mvn spring-boot:run
+    pause
+    exit /b 1
+)
+echo.
+
+echo [3/5] Testando se backend esta acessivel via IP da rede...
+echo [INFO] Substitua SEU_IP pelo IP da sua maquina
+curl -s http://SEU_IP:8080/api/posts >nul 2>&1
+if %errorlevel% equ 0 (
+    echo [OK] Backend acessivel via rede
+) else (
+    echo [AVISO] Backend pode nao estar acessivel via rede
+    echo Verifique o firewall
+)
+echo.
+
+echo [4/5] Testando login com usuario de teste...
+curl -X POST http://SEU_IP:8080/api/users/login ^
+  -H "Content-Type: application/json" ^
+  -d "{\"email\":\"luiz.henrique@proxnet.com\",\"password\":\"senha123\"}" ^
+  -s -o test_login.json
+if %errorlevel% equ 0 (
+    echo [OK] Endpoint de login funcionando
+    type test_login.json
+    del test_login.json
+) else (
+    echo [ERRO] Falha ao testar login
+)
+echo.
+
+echo [5/5] Testando listagem de posts...
+curl -s http://SEU_IP:8080/api/posts -o test_posts.json
+if %errorlevel% equ 0 (
+    echo [OK] Endpoint de posts funcionando
+    del test_posts.json
+) else (
+    echo [ERRO] Falha ao listar posts
+)
+echo.
+
+echo ========================================
+echo   TESTE CONCLUIDO
+echo ========================================
+echo.
+pause

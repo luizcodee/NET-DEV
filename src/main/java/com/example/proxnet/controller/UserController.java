@@ -128,6 +128,17 @@ public class UserController {
         return ResponseEntity.ok(opt.get());
     }
 
+    /**
+     * Lista todos os usuários cadastrados.
+     * 
+     * @return Lista de usuários (200 OK)
+     */
+    @GetMapping
+    public ResponseEntity<java.util.List<User>> getAllUsers() {
+        java.util.List<User> users = userRepository.findAll();
+        return ResponseEntity.ok(users);
+    }
+
 
 
     /**

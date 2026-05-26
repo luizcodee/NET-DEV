@@ -15,3 +15,22 @@ node_modules/
 # ESP32 config
 NET-DEV/config.h
 NET-DEV/.pio/
+
+# Scripts locais com IPs e caminhos específicos
+start_all.bat
+test_databases.bat
+test_integration.bat
+test_mobile_api.bat
+
+# Logs adicionais
+app.log
+mvn_run.log
+
+# Configurações locais
+application-local.yml
+
+# Arquivos temporários de teste
+test_login.json
+test_posts.json
+test_login_result.json
+test_posts_result.json
