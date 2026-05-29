@@ -8,4 +8,6 @@ import com.example.proxnet.domain.post.Post;
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
 	// Repositório JPA para entidade `Post`.
+	java.util.List<Post> findByUserId(Long userId);
+	void deleteByUserId(Long userId);
 }

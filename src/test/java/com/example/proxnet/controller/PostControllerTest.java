@@ -96,9 +96,11 @@ class PostControllerTest {
 
         // When
         ResponseEntity<Post> response = postController.createPostWithImage(
-            1L, 
-            "Test post with image", 
-            image
+            1L,
+            null,
+            "Test post with image",
+            image,
+            null
         );
 
         // Then
@@ -126,9 +128,11 @@ class PostControllerTest {
 
         // When
         ResponseEntity<Post> response = postController.createPostWithImage(
-            1L, 
-            "Test post", 
-            image
+            1L,
+            null,
+            "Test post",
+            image,
+            null
         );
 
         // Then

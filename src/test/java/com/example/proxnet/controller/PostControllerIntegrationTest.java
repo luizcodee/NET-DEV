@@ -8,14 +8,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -38,9 +43,14 @@ class PostControllerIntegrationTest {
     @Autowired
     private PostRepository postRepository;
 
+    @MockBean
+    private com.example.proxnet.service.FirebaseStorageService firebaseStorageService;
+
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         postRepository.deleteAll();
+        when(firebaseStorageService.uploadImage(any(), eq("posts")))
+                .thenReturn("https://firebase.storage/post-image.jpg");
     }
 
     @Test
@@ -60,6 +70,26 @@ class PostControllerIntegrationTest {
                 .andExpect(jsonPath("$.userId").value(1))
                 .andExpect(jsonPath("$.description").value("Integration test post"))
                 .andExpect(jsonPath("$.createdAt").exists());
+    }
+
+    @Test
+    @DisplayName("Deve criar post com imagem usando campo 'file' no formulário")
+    void shouldCreatePostWithImageUsingFileFieldName() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "post.jpg",
+                "image/jpeg",
+                "fake image content".getBytes()
+        );
+
+        mockMvc.perform(multipart("/api/posts/create-with-image")
+                .file(file)
+                .param("userId", "1")
+                .param("description", "Test post com file"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.userId").value(1))
+                .andExpect(jsonPath("$.description").value("Test post com file"))
+                .andExpect(jsonPath("$.imageUrl").isNotEmpty());
     }
 
     @Test

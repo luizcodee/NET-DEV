@@ -1,5 +1,6 @@
 package com.example.proxnet.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -9,6 +10,7 @@ public class PostRequest {
     // conteúdo opcional (descrição e imagem).
 
     @NotNull
+    @JsonAlias({"user_id"})
     private Long userId;
 
     @Size(max = 2000)

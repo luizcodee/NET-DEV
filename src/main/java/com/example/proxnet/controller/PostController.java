@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -54,6 +55,7 @@ public class PostController {
      * - imageUrl pode ser null ou uma URL externa
      * - Para upload de imagem, use /create-with-image
      */
+    @Transactional
     @PostMapping
     public ResponseEntity<Post> createPost(@Valid @RequestBody PostRequest request) {
         Post p = new Post();
@@ -78,26 +80,56 @@ public class PostController {
      * - URL da imagem é gerada automaticamente
      * - Formatos suportados: JPEG, PNG, GIF, WebP
      */
+    @Transactional
     @PostMapping("/create-with-image")
     public ResponseEntity<Post> createPostWithImage(
-            @RequestParam("userId") Long userId,
-            @RequestParam("description") String description,
-            @RequestParam("image") MultipartFile image) {
+            @RequestParam(value = "userId", required = false) Long userId,
+            @RequestParam(value = "user_id", required = false) Long userIdSnake,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "image", required = false) MultipartFile image,
+            @RequestParam(value = "file", required = false) MultipartFile file) {
+
+        Long effectiveUserId = userId != null ? userId : userIdSnake;
+        if (effectiveUserId == null) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        MultipartFile uploadedImage = image != null ? image : file;
+
+        System.out.println("[POST] Iniciando criação de post com imagem");
+        System.out.println("[POST] User ID: " + effectiveUserId);
+        System.out.println("[POST] Descrição: " + description);
+        if (uploadedImage != null && !uploadedImage.isEmpty()) {
+            System.out.println("[POST] Nome do arquivo: " + uploadedImage.getOriginalFilename());
+            System.out.println("[POST] Tamanho: " + uploadedImage.getSize() + " bytes");
+        } else {
+            System.out.println("[POST] Nenhuma imagem enviada, criando post apenas com texto");
+        }
         
         try {
-            // 1. Upload da imagem para Firebase Storage
-            String imageUrl = firebaseStorageService.uploadImage(image, "posts");
+            String imageUrl = null;
+            if (uploadedImage != null && !uploadedImage.isEmpty()) {
+                // 1. Upload da imagem para Firebase Storage
+                System.out.println("[POST] Fazendo upload para Firebase Storage...");
+                imageUrl = firebaseStorageService.uploadImage(uploadedImage, "posts");
+                System.out.println("[POST] Upload concluído! URL: " + imageUrl);
+            }
             
             // 2. Criar post no MySQL com a URL da imagem
             Post p = new Post();
-            p.setUserId(userId);
+            p.setUserId(effectiveUserId);
             p.setDescription(description);
             p.setImageUrl(imageUrl);
             p.setCreatedAt(Instant.now());
+            
+            System.out.println("[POST] Salvando post no banco de dados...");
             Post saved = postRepository.save(p);
+            System.out.println("[POST] Post salvo com sucesso! ID: " + saved.getId());
             
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
+            System.err.println("[POST] ERRO: " + e.getMessage());
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }

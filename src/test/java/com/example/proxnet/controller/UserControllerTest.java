@@ -234,13 +234,41 @@ class UserControllerTest {
         when(userRepository.save(any(User.class))).thenReturn(testUser);
 
         // When
-        ResponseEntity<?> response = userController.uploadProfileImage(1L, file);
+        ResponseEntity<?> response = userController.uploadProfileImage(1L, file, null);
 
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
         
         verify(userRepository).findById(1L);
         verify(storageService).uploadImage(file, "profile-images");
+        verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Deve aceitar upload de imagem de perfil usando o campo 'image'")
+    void shouldUploadProfileImageWithImageField() throws Exception {
+        // Given
+        MockMultipartFile image = new MockMultipartFile(
+            "image",
+            "test.jpg",
+            "image/jpeg",
+            "test image content".getBytes()
+        );
+
+        String imageUrl = "https://firebase.storage/test.jpg";
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+        when(storageService.uploadImage(any(), anyString())).thenReturn(imageUrl);
+        when(userRepository.save(any(User.class))).thenReturn(testUser);
+
+        // When
+        ResponseEntity<?> response = userController.uploadProfileImage(1L, null, image);
+
+        // Then
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        
+        verify(userRepository).findById(1L);
+        verify(storageService).uploadImage(image, "profile-images");
         verify(userRepository).save(any(User.class));
     }
 
@@ -264,7 +292,7 @@ class UserControllerTest {
         when(userRepository.save(any(User.class))).thenReturn(testUser);
 
         // When
-        ResponseEntity<?> response = userController.uploadProfileImage(1L, file);
+        ResponseEntity<?> response = userController.uploadProfileImage(1L, file, null);
 
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -287,7 +315,7 @@ class UserControllerTest {
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
         // When
-        ResponseEntity<?> response = userController.uploadProfileImage(999L, file);
+        ResponseEntity<?> response = userController.uploadProfileImage(999L, file, null);
 
         // Then
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());

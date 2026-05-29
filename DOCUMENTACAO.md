@@ -169,3 +169,19 @@ Para dúvidas:
 ---
 
 **Última atualização:** 2026-05-22
+
+---
+
+## 🗑️ Endpoint: Deletar Usuário
+
+`DELETE /api/users/{id}`
+
+- **Descrição:** Remove o registro do usuário com o ID informado. A implementação atual também:
+	- remove todos os `posts` do usuário da tabela `posts`;
+	- tenta apagar todas as imagens associadas aos posts no Firebase Storage;
+	- tenta apagar a imagem de perfil do usuário no Firebase Storage.
+- **Retornos:**
+		- `200 OK` — Usuário e posts (e imagens associadas) removidos
+		- `404 Not Found` — Usuário não encontrado
+
+**Observação de implementação:** Relationships adicionais (comentários, likes, etc.) não são removidos automaticamente a menos que haja lógica e/ou cascades implementados para isso.

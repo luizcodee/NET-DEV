@@ -202,6 +202,28 @@ Content-Type: application/json
 }
 ```
 
+---
+
+### 2.x Deletar Usuário
+
+```http
+DELETE /api/users/{id}
+```
+
+- **Descrição:** Remove o usuário identificado por `{id}`. A implementação atual também:
+  - remove todos os `posts` do usuário da tabela `posts`;
+  - tenta apagar todas as imagens associadas aos posts no Firebase Storage;
+  - tenta apagar a imagem de perfil do usuário no Firebase Storage.
+- **Respostas:**
+  - `200 OK` — Usuário e posts (e imagens associadas) deletados com sucesso
+  - `404 Not Found` — Usuário não encontrado
+
+**Exemplo cURL:**
+
+```bash
+curl -X DELETE http://localhost:8080/api/users/123
+```
+
 **Response (201 Created):**
 ```json
 {
