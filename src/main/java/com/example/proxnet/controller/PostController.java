@@ -1,6 +1,8 @@
 package com.example.proxnet.controller;
 
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -23,20 +25,6 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/posts")
 public class PostController {
 
-    /**
-     * Controller responsável por gerenciar posts do feed social.
-     * 
-     * Endpoints disponíveis:
-     * - POST /api/posts - Criar post apenas com texto
-     * - POST /api/posts/create-with-image - Criar post com imagem
-     * - GET /api/posts - Listar posts (feed paginado)
-     * 
-     * Observações:
-     * - Posts são ordenados por createdAt (mais recentes primeiro)
-     * - Imagens são armazenadas no Firebase Storage
-     * - Feed é paginado (default: 20 posts por página)
-     */
-
     private final PostRepository postRepository;
     private final FirebaseStorageService firebaseStorageService;
 
@@ -45,16 +33,6 @@ public class PostController {
         this.firebaseStorageService = firebaseStorageService;
     }
 
-    /**
-     * Cria um post apenas com texto (sem imagem).
-     * 
-     * @param request Dados do post (userId, description, imageUrl)
-     * @return Post criado (201 Created)
-     * 
-     * Observações:
-     * - imageUrl pode ser null ou uma URL externa
-     * - Para upload de imagem, use /create-with-image
-     */
     @Transactional
     @PostMapping
     public ResponseEntity<Post> createPost(@Valid @RequestBody PostRequest request) {
@@ -67,19 +45,6 @@ public class PostController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
     
-    /**
-     * Cria um post com upload de imagem para Firebase Storage.
-     * 
-     * @param userId ID do usuário que está criando o post
-     * @param description Texto do post
-     * @param image Arquivo de imagem (multipart/form-data)
-     * @return Post criado com imageUrl (201 Created) ou erro (500)
-     * 
-     * Observações:
-     * - Imagem é armazenada na pasta "posts/" no Firebase Storage
-     * - URL da imagem é gerada automaticamente
-     * - Formatos suportados: JPEG, PNG, GIF, WebP
-     */
     @Transactional
     @PostMapping("/create-with-image")
     public ResponseEntity<Post> createPostWithImage(
@@ -95,60 +60,28 @@ public class PostController {
         }
 
         MultipartFile uploadedImage = image != null ? image : file;
-
-        System.out.println("[POST] Iniciando criação de post com imagem");
-        System.out.println("[POST] User ID: " + effectiveUserId);
-        System.out.println("[POST] Descrição: " + description);
-        if (uploadedImage != null && !uploadedImage.isEmpty()) {
-            System.out.println("[POST] Nome do arquivo: " + uploadedImage.getOriginalFilename());
-            System.out.println("[POST] Tamanho: " + uploadedImage.getSize() + " bytes");
-        } else {
-            System.out.println("[POST] Nenhuma imagem enviada, criando post apenas com texto");
-        }
         
         try {
             String imageUrl = null;
             if (uploadedImage != null && !uploadedImage.isEmpty()) {
-                // 1. Upload da imagem para Firebase Storage
-                System.out.println("[POST] Fazendo upload para Firebase Storage...");
                 imageUrl = firebaseStorageService.uploadImage(uploadedImage, "posts");
-                System.out.println("[POST] Upload concluído! URL: " + imageUrl);
             }
             
-            // 2. Criar post no MySQL com a URL da imagem
             Post p = new Post();
             p.setUserId(effectiveUserId);
             p.setDescription(description);
             p.setImageUrl(imageUrl);
             p.setCreatedAt(Instant.now());
             
-            System.out.println("[POST] Salvando post no banco de dados...");
             Post saved = postRepository.save(p);
-            System.out.println("[POST] Post salvo com sucesso! ID: " + saved.getId());
-            
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
-            System.err.println("[POST] ERRO: " + e.getMessage());
-            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    /**
-     * Lista posts do feed (paginado e ordenado).
-     * 
-     * @param pageable Parâmetros de paginação (page, size, sort)
-     * @return Page<Post> com lista de posts (200 OK)
-     * 
-     * Parâmetros de query:
-     * - page: número da página (default: 0)
-     * - size: itens por página (default: 20)
-     * - sort: ordenação (default: createdAt,desc)
-     * 
-     * Exemplo: GET /api/posts?page=0&size=20&sort=createdAt,desc
-     */
     @GetMapping
-    public ResponseEntity<Page<Post>> feed(Pageable pageable) {
+    public ResponseEntity<Page<Map<String, Object>>> feed(Pageable pageable) {
         Pageable pg = pageable;
         if (pageable.getSort().isUnsorted()) {
             if (pageable.isPaged()) {
@@ -157,7 +90,40 @@ public class PostController {
                 pg = PageRequest.of(0, 20, Sort.by("createdAt").descending());
             }
         }
+        
         Page<Post> posts = postRepository.findAll(pg);
-        return ResponseEntity.ok(posts);
+        
+        Page<Map<String, Object>> responsePage = posts.map(post -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", post.getId());
+            map.put("userId", post.getUserId());
+            map.put("description", post.getDescription());
+            map.put("imageUrl", post.getImageUrl());
+            map.put("createdAt", post.getCreatedAt());
+            
+            if (post.getUser() != null) {
+                map.put("user", post.getUser().getName());
+                
+                // Injeta a foto em todas as propriedades possíveis para o React Native capturar
+                String fotoUrl = post.getUser().getProfileImageUrl();
+                map.put("profileImageUrl", fotoUrl);
+                map.put("userProfileImageUrl", fotoUrl);
+                map.put("profileImage", fotoUrl);
+                map.put("userImage", fotoUrl);
+                map.put("avatar", fotoUrl);
+                map.put("avatarUrl", fotoUrl);
+            } else {
+                map.put("user", "Usuário " + post.getUserId());
+                map.put("profileImageUrl", null);
+                map.put("userProfileImageUrl", null);
+                map.put("profileImage", null);
+                map.put("userImage", null);
+                map.put("avatar", null);
+                map.put("avatarUrl", null);
+            }
+            return map;
+        });
+        
+        return ResponseEntity.ok(responsePage);
     }
 }
