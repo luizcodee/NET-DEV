@@ -1,33 +1,22 @@
 package com.example.proxnet.domain.post;
 
 import java.time.Instant;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.FetchType;
+
+// IMPORT CORRIGIDO:
+import com.example.proxnet.domain.user.User;
 
 @Entity
 @Table(name = "posts")
 public class Post {
-
-    /**
-     * Entidade `Post` representa uma publicação no feed social.
-     * 
-     * Campos principais:
-     * - id: chave primária gerada automaticamente (Long)
-     * - userId: ID do usuário que criou o post (obrigatório, Long)
-     * - description: texto/conteúdo do post (opcional, até 2000 caracteres)
-     * - imageUrl: URL da imagem anexada ao post (opcional, armazenada no Firebase Storage)
-     * - createdAt: timestamp de criação (Instant, usado para ordenação do feed)
-     * 
-     * Observações:
-     * - Posts são ordenados por createdAt (mais recentes primeiro) no feed
-     * - imageUrl é gerada automaticamente ao usar o endpoint /create-with-image
-     * - Um post pode ter apenas texto, apenas imagem, ou ambos
-     */
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,6 +24,11 @@ public class Post {
 
     @Column(name = "user_id", nullable = false)
     private Long userId;
+
+    // Relacionamento de apenas leitura para buscar os dados do autor do post
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    private User user;
 
     @Column(length = 2000)
     private String description;
@@ -55,6 +49,16 @@ public class Post {
         this.createdAt = createdAt;
     }
 
+    // Métodos Getter e Setter para o objeto User
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    // Seus Getters e Setters originais mantidos intactos
     public Long getId() {
         return id;
     }

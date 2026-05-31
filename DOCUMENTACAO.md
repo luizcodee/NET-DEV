@@ -1,6 +1,6 @@
 # 📚 Índice de Documentação - Proxnet
 
-## 📖 Documentação Principal
+## 📚 Documentação Principal
 
 ### [README.md](README.md) ⭐
 **Documentação completa da API para desenvolvedores mobile**
@@ -13,6 +13,25 @@
 - Troubleshooting
 
 **👉 Comece por aqui se você é desenvolvedor mobile!**
+
+---
+
+## 🧪 Testes
+
+### [TESTES.md](TESTES.md)
+**Documentação completa da suíte de testes**
+- 52 testes implementados (34 unitários + 18 integração)
+- Testes unitários com JUnit 5 + Mockito
+- Testes de integração com @SpringBootTest
+- Como executar os testes
+- Cobertura de testes
+- Exemplos de uso
+
+### [src/test/README.md](src/test/README.md)
+**Guia rápido de testes**
+- Resumo dos testes
+- Comandos para executar
+- Status dos testes
 
 ---
 
@@ -117,6 +136,15 @@ Os seguintes arquivos foram removidos ou não são mais necessários:
 1. **Setup:** [README.md](README.md) → Seção "Configuração do Ambiente"
 2. **Banco:** [create_database.sql](create_database.sql)
 3. **Migração:** [MIGRACAO.md](MIGRACAO.md)
+4. **Testes:** [TESTES.md](TESTES.md)
+
+### 🧪 Desenvolvedor de Testes / QA
+
+1. **Documentação:** [TESTES.md](TESTES.md)
+2. **Executar testes:** `mvn test`
+3. **Testes unitários:** `mvn test -Dtest=*Test`
+4. **Testes integração:** `mvn test -Dtest=*IntegrationTest`
+5. **Cobertura:** `mvn clean test jacoco:report`
 
 ### 🤖 Desenvolvedor ESP32/IoT
 
@@ -141,3 +169,19 @@ Para dúvidas:
 ---
 
 **Última atualização:** 2026-05-22
+
+---
+
+## 🗑️ Endpoint: Deletar Usuário
+
+`DELETE /api/users/{id}`
+
+- **Descrição:** Remove o registro do usuário com o ID informado. A implementação atual também:
+	- remove todos os `posts` do usuário da tabela `posts`;
+	- tenta apagar todas as imagens associadas aos posts no Firebase Storage;
+	- tenta apagar a imagem de perfil do usuário no Firebase Storage.
+- **Retornos:**
+		- `200 OK` — Usuário e posts (e imagens associadas) removidos
+		- `404 Not Found` — Usuário não encontrado
+
+**Observação de implementação:** Relationships adicionais (comentários, likes, etc.) não são removidos automaticamente a menos que haja lógica e/ou cascades implementados para isso.

@@ -37,8 +37,14 @@ public class FirebaseStorageService {
     }
 
     public String uploadImage(MultipartFile file, String folder) throws IOException {
+        System.out.println("[FIREBASE] Iniciando upload...");
+        System.out.println("[FIREBASE] Pasta: " + folder);
+        System.out.println("[FIREBASE] Arquivo: " + file.getOriginalFilename());
+        System.out.println("[FIREBASE] Tamanho: " + file.getSize() + " bytes");
+        
         // Gera nome único para o arquivo
         String fileName = folder + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+        System.out.println("[FIREBASE] Nome final: " + fileName);
 
         // Cria BlobId e BlobInfo
         BlobId blobId = BlobId.of(BUCKET_NAME, fileName);
@@ -47,11 +53,15 @@ public class FirebaseStorageService {
                 .build();
 
         // Faz upload
-        storage.create(blobInfo, file.getBytes());
+        System.out.println("[FIREBASE] Enviando para bucket: " + BUCKET_NAME);
+        Blob blob = storage.create(blobInfo, file.getBytes());
+        System.out.println("[FIREBASE] Upload concluído! Blob: " + blob.getName());
 
         // Retorna URL pública
-        return String.format("https://firebasestorage.googleapis.com/v0/b/%s/o/%s?alt=media",
+        String url = String.format("https://firebasestorage.googleapis.com/v0/b/%s/o/%s?alt=media",
                 BUCKET_NAME, fileName.replace("/", "%2F"));
+        System.out.println("[FIREBASE] URL gerada: " + url);
+        return url;
     }
 
     public void deleteImage(String imageUrl) {
