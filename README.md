@@ -8,6 +8,8 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-6.0-green)](https://www.mongodb.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-Storage-orange)](https://firebase.google.com/)
 
+LINK DO REPOSITORIO ( MOBILE-FRONTEND ) : https://github.com/luizcodee/network-dev-front-end
+
 ---
 
 ## 📋 Índice
