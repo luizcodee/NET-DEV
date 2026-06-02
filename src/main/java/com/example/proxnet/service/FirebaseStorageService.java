@@ -17,7 +17,7 @@ import java.util.UUID;
 @Service
 public class FirebaseStorageService {
 
-    private static final String BUCKET_NAME = "dev-net-24be1.firebasestorage.app";
+    private static final String BUCKET_NAME = "network-dev-local.firebasestorage.app";
     private final Storage storage;
 
     public FirebaseStorageService() throws IOException {

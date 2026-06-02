@@ -44,7 +44,7 @@ public class PostController {
         Post saved = postRepository.save(p);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
-    
+
     @Transactional
     @PostMapping("/create-with-image")
     public ResponseEntity<Post> createPostWithImage(
@@ -60,19 +60,19 @@ public class PostController {
         }
 
         MultipartFile uploadedImage = image != null ? image : file;
-        
+
         try {
             String imageUrl = null;
             if (uploadedImage != null && !uploadedImage.isEmpty()) {
                 imageUrl = firebaseStorageService.uploadImage(uploadedImage, "posts");
             }
-            
+
             Post p = new Post();
             p.setUserId(effectiveUserId);
             p.setDescription(description);
             p.setImageUrl(imageUrl);
             p.setCreatedAt(Instant.now());
-            
+
             Post saved = postRepository.save(p);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
@@ -90,9 +90,9 @@ public class PostController {
                 pg = PageRequest.of(0, 20, Sort.by("createdAt").descending());
             }
         }
-        
+
         Page<Post> posts = postRepository.findAll(pg);
-        
+
         Page<Map<String, Object>> responsePage = posts.map(post -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", post.getId());
@@ -100,11 +100,10 @@ public class PostController {
             map.put("description", post.getDescription());
             map.put("imageUrl", post.getImageUrl());
             map.put("createdAt", post.getCreatedAt());
-            
+
             if (post.getUser() != null) {
                 map.put("user", post.getUser().getName());
-                
-                // Injeta a foto em todas as propriedades possíveis para o React Native capturar
+
                 String fotoUrl = post.getUser().getProfileImageUrl();
                 map.put("profileImageUrl", fotoUrl);
                 map.put("userProfileImageUrl", fotoUrl);
@@ -123,7 +122,25 @@ public class PostController {
             }
             return map;
         });
-        
+
         return ResponseEntity.ok(responsePage);
+    }
+
+    @Transactional
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePost(@PathVariable Long id) {
+        if (!postRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        Post post = postRepository.findById(id).get();
+        if (post.getImageUrl() != null) {
+            try {
+                firebaseStorageService.deleteImage(post.getImageUrl());
+            } catch (Exception e) {
+                // ignora erro no storage
+            }
+        }
+        postRepository.deleteById(id);
+        return ResponseEntity.ok().build();
     }
 }
