@@ -8,7 +8,10 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-6.0-green)](https://www.mongodb.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-Storage-orange)](https://firebase.google.com/)
 
-LINK DO REPOSITORIO ( MOBILE-FRONTEND ) : https://github.com/luizcodee/network-dev-front-end
+LINK DO REPOSITORIO COM AS MELHORIAS ( MOBILE-FRONTEND ) :https://github.com/JoiceBsantos/network-dev
+
+SEM AS MELHORIAS PARA COMPARAR A EVOLUÇÃO
+https://github.com/luizcodee/network-dev-front-end
 
 ---
 
